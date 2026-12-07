@@ -4,6 +4,7 @@
 ![Captura de la interfaz](captura_interfaz.png)
 
 **Autoría:** Jose David Sauma Zaretsky  
+**Arte gráfico generado con asistencia de:** Manus  
 **Complementado con la ayuda de:** Manus, Gemini y Claude  
 **Versión:** 1.0 · Interfaz Pygame 2D Pixel Art
 
@@ -13,7 +14,7 @@
 
 *Cazador de Contraseñas* es un juego de mazmorra en el que el jugador genera contraseñas y recibe una recompensa según su calidad. Cada ronda puede abrir un cofre Común, Raro o Legendario; si la entrada es inválida, aparece un Cofre Maldito con daño para el cazador. La interfaz presenta el estado de la partida sin duplicar la lógica del backend MVC.
 
-La estética utiliza pixel art de mazmorra dark goth: piedra húmeda, sombras profundas, púrpuras apagados, carmesí y dorado envejecido.
+La estética utiliza pixel art de mazmorra dark goth con acabado de alta densidad: piedra húmeda, sombras profundas, iluminación cálida de antorchas, púrpuras apagados, carmesí y dorado envejecido. El acabado se refinó tomando como referencia general la lectura de siluetas, materiales y contraste de juegos de mazmorra pixel art, sin copiar sprites de Terraria ni de otros juegos.
 
 ## 2. Requisitos e instalación
 
@@ -47,7 +48,7 @@ En la parte superior se muestra el título, el número de ronda, los puntos acum
 
 La fila central muestra cinco cofres decorativos que representan los estados visuales disponibles. El controlador determina cuál se abre:
 
-![Cofres pixel art](../assets/sprites/cofre_común_closed.png)
+![Cofres pixel art](../assets/generated/chest_atlas.png)
 
 - **Común:** recompensa básica de 10 puntos.
 - **Raro:** recompensa de 25 puntos.
@@ -80,13 +81,13 @@ La contraseña generada cumple las reglas del modelo: longitud válida, mayúscu
 
 Una longitud inválida o una contraseña inválida produce un Cofre Maldito. La pantalla puede mostrar la escena pixel art de Abelardo de la Espriella con el texto exacto **“FIRME POR LA PATRIA”**, sacudida visual y sonido de impacto.
 
-![Escena screamer](../assets/scenes/abelardo_screamer.png)
+![Escena screamer](../assets/generated/abelardo_screamer_frenton_extremo.png)
 
 ### Arresto y cárcel
 
 Después de tres cofres malditos seguidos, o por una captura aleatoria, el cazador queda encarcelado. En las rondas de cárcel no se abren cofres; el HUD indica cuántas rondas faltan.
 
-![Escena de arresto](../assets/scenes/abelardo_arresto.png)
+![Escena de arresto](../assets/generated/abelardo_events_frenton_extremo.png)
 
 ### Bomba de la patria
 
@@ -127,7 +128,13 @@ También se muestra el puntaje final. Pulsa `R` para llamar a `reiniciar_estado(
 
 La vista no modifica las reglas de generación, validación, puntos, daño, cárcel o game over. Solo transforma los resultados del controlador en elementos visuales y sonoros.
 
-## 9. Solución de problemas
+## 9. Referencias visuales y procedencia del arte
+
+Se consultó la página pública de [De La Espriella Collection](https://www.delaespriellacollection.com/abelardo-de-la-espriella) para reconocer rasgos generales de identidad pública de Abelardo de la Espriella. También se revisó el catálogo de [assets de dungeon pixel art de itch.io](https://itch.io/game-assets/new-and-popular/tag-dungeon/tag-pixel-art) para estudiar convenciones de lectura de cofres, iluminación y composición. La referencia de cofres de [Terraria Wiki](https://terraria.wiki.gg/wiki/Chests) se utilizó únicamente como referencia conceptual de variedades y estados de cofres.
+
+Los archivos finales de `assets/` fueron generados con asistencia de **Manus** y adaptados específicamente para este proyecto. La generación visual incluyó la versión satírica de Abelardo como presidente, con una frente deliberadamente muy alargada y ancha en la punta. No se copiaron sprites, texturas ni archivos de Terraria, itch.io u otra propiedad de terceros. Las imágenes de Abelardo son una representación caricaturesca pixel art para el contexto del juego, no fotografías reutilizadas.
+
+## 10. Solución de problemas
 
 - **No aparecen imágenes:** ejecuta `python3 tools/generar_assets.py` desde la raíz del proyecto.
 - **No inicia Pygame:** instala dependencias con `python3 -m pip install -r requirements.txt`.
@@ -137,4 +144,4 @@ La vista no modifica las reglas de generación, validación, puntos, daño, cár
 
 ---
 
-**Nota de autoría y asistencia:** el proyecto y su adaptación visual son de autoría de **Jose David Sauma Zaretsky**. El desarrollo fue complementado con asistencia de **Manus, Gemini y Claude**.
+**Nota de autoría y asistencia:** el proyecto y su adaptación visual son de autoría de **Jose David Sauma Zaretsky**. El arte gráfico fue generado con asistencia de **Manus**. El desarrollo fue complementado con asistencia de **Manus, Gemini y Claude**.
