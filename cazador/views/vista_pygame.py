@@ -62,8 +62,12 @@ class VistaPygame:
                 path = sprites / f"cofre_{kind}_{state}.png"
                 if path.exists(): self.assets[f"cofre_{kind}_{state}"] = pygame.image.load(path).convert_alpha()
         for name in ("cofre_comun", "cofre_raro", "cofre_legendario", "cofre_maldito", "screamer", "arresto", "bomba", "game_over"):
-            path = audio / f"{name}.wav"
-            if path.exists(): self.sonidos[name] = pygame.mixer.Sound(path.as_posix())
+            # Los audios personalizados MP3 tienen prioridad sobre los WAV de respaldo.
+            for extension in ("mp3", "wav"):
+                path = audio / f"{name}.{extension}"
+                if path.exists():
+                    self.sonidos[name] = pygame.mixer.Sound(path.as_posix())
+                    break
 
     def _crear_cofres(self):
         self.cofres = ["Común", "Raro", "Legendario", "Maldito", "Raro"]

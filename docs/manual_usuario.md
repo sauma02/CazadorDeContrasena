@@ -90,13 +90,13 @@ Toda contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscul
 
 ### Cofre Maldito y screamer
 
-Una longitud inválida o una contraseña inválida produce un Cofre Maldito. La pantalla puede mostrar la escena pixel art de Abelardo de la Espriella con el texto exacto **“FIRME POR LA PATRIA”**, sacudida visual y sonido de impacto.
+Una contraseña inválida produce un Cofre Maldito. La pantalla puede mostrar la escena pixel art de Abelardo de la Espriella con el texto exacto **“FIRME POR LA PATRIA”**, sacudida visual y el audio personalizado `screamer.mp3`.
 
 ![Escena screamer](../assets/generated/abelardo_screamer_frenton_extremo.png)
 
 ### Arresto y cárcel
 
-Después de tres cofres malditos seguidos, o por una captura aleatoria, el cazador queda encarcelado. En las rondas de cárcel no se abren cofres; el HUD indica cuántas rondas faltan.
+Después de tres cofres malditos seguidos, o por una captura aleatoria, el cazador queda encarcelado. En las rondas de cárcel no se abren cofres; el HUD indica cuántas rondas faltan y se reproduce `arresto.mp3` al ser detenido.
 
 ![Escena de arresto](../assets/generated/abelardo_events_frenton_extremo.png)
 
