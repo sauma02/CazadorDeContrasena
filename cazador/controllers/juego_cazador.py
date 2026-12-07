@@ -46,6 +46,20 @@ class ResultadoRonda:
         return asdict(self)
 
 
+@dataclass(frozen=True)
+class Mision:
+    """Objetivo que el jugador debe cumplir con su propia contraseña."""
+    numero: int
+    titulo: str
+    descripcion: str
+    longitud_minima: int
+    especiales_minimos: int
+    numeros_minimos: int
+
+    def a_diccionario(self):
+        return asdict(self)
+
+
 class JuegoCazador:
     # Reglas del juego (constantes para ajustar el balance fácil)
     MALDITOS_PARA_ARRESTO = 3
@@ -53,6 +67,11 @@ class JuegoCazador:
     PROB_BOMBA = 0.20      # chance de bomba al fallar o en ronda de castigo
     DANO_BOMBA = 10
     PROB_CAPTURA = 0.08    # chance de que la policía lo atrape al fallar
+    MISIONES = (
+        Mision(1, "Ritual de entrada", "Mínimo 8 caracteres, 1 número y 1 símbolo.", 8, 1, 1),
+        Mision(2, "Cámara blindada", "Mínimo 12 caracteres, 2 números y 2 símbolos.", 12, 2, 2),
+        Mision(3, "Trono del abismo", "Mínimo 16 caracteres, 3 números y 3 símbolos.", 16, 3, 3),
+    )
 
     def __init__(self, nombre="Cazador", vida=100, semilla=None, castigar_errores_entrada=True):
         self._cazador = Cazador(nombre, vida)
@@ -60,6 +79,7 @@ class JuegoCazador:
         self._azar = random.Random(semilla)
         # Si es True, escribir mal la longitud cuenta como ronda fallida (cofre maldito)
         self._castigar_errores_entrada = castigar_errores_entrada
+        self._indice_mision = 0
 
     # ---------- Propiedades de solo lectura para el frontend ----------
     @property
@@ -81,8 +101,13 @@ class JuegoCazador:
             "juego_terminado": self.juego_terminado,
         }
 
+    def obtener_mision(self):
+        """Devuelve la misión actual para que la vista la muestre sin duplicar reglas."""
+        return self.MISIONES[self._indice_mision].a_diccionario()
+
     def reiniciar_juego(self):
         self._cazador.reiniciar_estado()
+        self._indice_mision = 0
 
     # ---------- Método principal ----------
     def jugar_ronda(self, longitud, password_usuario=None):
@@ -102,6 +127,7 @@ class JuegoCazador:
 
     # ---------- Ronda normal ----------
     def _ronda_normal(self, longitud, password_usuario):
+        mision = self.MISIONES[self._indice_mision]
         texto = password_usuario if password_usuario is not None else ""
         calidad = 0
         mensaje_error = ""
@@ -112,6 +138,9 @@ class JuegoCazador:
                 clave = Contraseña(longitud)   # puede lanzar errores de longitud/entrada
                 texto = clave.generar()
             clave.validar()
+            motivo_mision = self._motivo_mision(texto, mision)
+            if motivo_mision:
+                raise ErrorCazadorContrasenas(motivo_mision)
             calidad = clave.calcular_puntaje()
             valida = True
         except (EntradaNoNumericaError, LongitudInvalidaError) as error:
@@ -139,6 +168,8 @@ class JuegoCazador:
 
         if valida:
             self._cazador.registrar_cofre_bueno()
+            mensaje += f" Misión {mision.numero} superada: prepara la siguiente."
+            self._indice_mision = (self._indice_mision + 1) % len(self.MISIONES)
         else:
             self._cazador.registrar_cofre_maldito()
             evento = "screamer_abelardo"
@@ -164,6 +195,19 @@ class JuegoCazador:
                                      self._cazador.puntos - puntos_antes,
                                      vida_antes - self._cazador.vida,
                                      calidad, evento, mensaje, mensaje_error)
+
+    @staticmethod
+    def _motivo_mision(texto, mision):
+        """Explica el primer requisito de la misión que todavía no se cumple."""
+        if len(texto) < mision.longitud_minima:
+            return f"La misión exige al menos {mision.longitud_minima} caracteres."
+        numeros = sum(c.isdigit() for c in texto)
+        if numeros < mision.numeros_minimos:
+            return f"La misión exige al menos {mision.numeros_minimos} números."
+        especiales = sum(c in Contraseña.ESPECIALES for c in texto)
+        if especiales < mision.especiales_minimos:
+            return f"La misión exige al menos {mision.especiales_minimos} símbolos especiales."
+        return ""
 
     # ---------- Ronda de castigo (en la cárcel) ----------
     def _ronda_en_carcel(self):

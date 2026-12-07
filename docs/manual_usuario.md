@@ -12,7 +12,7 @@
 
 ## 1. Descripción del juego
 
-*Cazador de Contraseñas* es un juego de mazmorra en el que el jugador genera contraseñas y recibe una recompensa según su calidad. Cada ronda puede abrir un cofre Común, Raro o Legendario; si la entrada es inválida, aparece un Cofre Maldito con daño para el cazador. La interfaz presenta el estado de la partida sin duplicar la lógica del backend MVC.
+*Cazador de Contraseñas* es un juego de mazmorra en el que el jugador crea sus propias contraseñas para superar misiones de seguridad. Cada ronda puede abrir un cofre Común, Raro o Legendario según la calidad de la contraseña; si la entrada incumple las reglas o la misión, aparece un Cofre Maldito con daño para el cazador. La interfaz presenta el estado de la partida sin duplicar la lógica del backend MVC.
 
 La estética utiliza pixel art de mazmorra dark goth con acabado de alta densidad: piedra húmeda, sombras profundas, iluminación cálida de antorchas, púrpuras apagados, carmesí y dorado envejecido. El acabado se refinó tomando como referencia general la lectura de siluetas, materiales y contraste de juegos de mazmorra pixel art, sin copiar sprites de Terraria ni de otros juegos.
 
@@ -57,9 +57,17 @@ La fila central muestra cinco cofres decorativos que representan los estados vis
 
 Cuando se juega una ronda, el cofre correspondiente cambia a estado `open` o `attack`.
 
-### 3.3 Campo de longitud
+### 3.3 Misión y campo de contraseña
 
-El campo de entrada permite escribir la longitud de la contraseña. El mínimo es 8 caracteres. La vista envía el texto directamente a `jugar_ronda()`; no valida ni genera la contraseña por su cuenta.
+La franja de misión explica el objetivo de la ronda. El campo de entrada permite escribir la contraseña completa; la vista la envía directamente a `jugar_ronda(password_usuario=...)` y el controlador realiza toda la validación.
+
+Las misiones progresivas son:
+
+1. **Ritual de entrada:** mínimo 8 caracteres, 1 número y 1 símbolo.
+2. **Cámara blindada:** mínimo 12 caracteres, 2 números y 2 símbolos.
+3. **Trono del abismo:** mínimo 16 caracteres, 3 números y 3 símbolos.
+
+Al superar una misión se pasa a la siguiente. Al fallarla, se conserva para volver a intentarla, pero el error cuenta para la racha de cofres malditos.
 
 ### 3.4 Mensaje de ronda
 
@@ -67,13 +75,14 @@ El panel inferior muestra el mensaje devuelto por el backend: recompensa, daño,
 
 ## 4. Cómo jugar
 
-1. Haz clic en el campo de longitud.
-2. Escribe un número, por ejemplo `12`.
-3. Pulsa `Enter` o el botón **ABRIR COFRE**.
-4. Lee la contraseña generada, el tipo de cofre, los puntos y la vida en el HUD.
-5. Continúa jugando hasta conseguir una recompensa alta o perder toda la vida.
+1. Lee la misión que aparece debajo del encabezado.
+2. Haz clic en el campo **ESCRIBE TU CONTRASEÑA**.
+3. Escribe una contraseña que cumpla la misión, por ejemplo `Abcdef12!` para la primera.
+4. Pulsa `Enter` o el botón **PROBAR CONTRASEÑA**.
+5. Lee el resultado, el tipo de cofre, los puntos y la vida en el HUD.
+6. Continúa con misiones más difíciles hasta conseguir una recompensa alta o perder toda la vida.
 
-La contraseña generada cumple las reglas del modelo: longitud válida, mayúscula, minúscula, número, carácter especial y caracteres no repetidos.
+Toda contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número, un símbolo especial y ningún carácter repetido. La misión puede exigir una longitud o cantidad de símbolos/números mayor.
 
 ## 5. Eventos especiales
 
@@ -138,7 +147,7 @@ Los archivos finales de `assets/` fueron generados con asistencia de **Manus** y
 
 - **No aparecen imágenes:** ejecuta `python3 tools/generar_assets.py` desde la raíz del proyecto.
 - **No inicia Pygame:** instala dependencias con `python3 -m pip install -r requirements.txt`.
-- **El mensaje dice que la longitud es inválida:** usa un número entero de al menos 8.
+- **El mensaje dice que la misión no se cumple:** revisa la longitud mínima y la cantidad de números y símbolos mostradas en la franja de misión.
 - **La partida terminó:** pulsa `R` para reiniciar.
 - **No se escucha sonido:** revisa el volumen del sistema; los archivos están en `assets/audio/` y son opcionales para la lógica.
 

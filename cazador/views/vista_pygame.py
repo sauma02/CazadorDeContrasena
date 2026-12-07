@@ -37,9 +37,9 @@ class VistaPygame:
         self.assets = {}
         self.sonidos = {}
         self._cargar_assets()
-        self.entrada = "12"
+        self.entrada = ""
         self.enfoque = False
-        self.mensaje = "Elige una longitud de 8 o más y desafía a los cofres."
+        self.mensaje = "Escribe una contraseña que cumpla la misión para abrir un cofre."
         self.error = ""
         self.resultado = None
         self.animacion_hasta = 0
@@ -107,20 +107,29 @@ class VistaPygame:
             pygame.draw.rect(superficie, self.BORDE if kind != "Maldito" else self.ROJO, (x, y+205, 175, 31), 2, border_radius=4)
             self.texto(kind.upper(), (x+12, y+210), "pequena", self.DORADO if kind != "Maldito" else self.ROJO, superficie)
 
+    def _dibujar_mision(self, superficie):
+        mision = self.juego.obtener_mision()
+        pygame.draw.rect(superficie, (35, 28, 43), (22, 130, 1056, 34), border_radius=6)
+        pygame.draw.rect(superficie, self.DORADO, (22, 130, 1056, 34), 1, border_radius=6)
+        texto = f"MISIÓN {mision['numero']}: {mision['titulo']} · {mision['descripcion']}"
+        self.texto(texto, (38, 139), "pequena", self.DORADO, superficie)
+
     def _dibujar_panel_control(self, superficie):
-        pygame.draw.rect(superficie, self.PANEL, (45, 465, 1010, 190), border_radius=8)
-        pygame.draw.rect(superficie, self.BORDE, (45, 465, 1010, 190), 2, border_radius=8)
-        self.texto("LONGITUD DE LA CONTRASEÑA", (70, 488), "subtitulo", superficie=superficie)
-        caja = pygame.Rect(70, 525, 190, 45)
+        pygame.draw.rect(superficie, self.PANEL, (45, 465, 1010, 205), border_radius=8)
+        pygame.draw.rect(superficie, self.BORDE, (45, 465, 1010, 205), 2, border_radius=8)
+        self.texto("ESCRIBE TU CONTRASEÑA", (70, 480), "subtitulo", superficie=superficie)
+        caja = pygame.Rect(70, 515, 390, 45)
         pygame.draw.rect(superficie, (13, 12, 20), caja, border_radius=5)
         pygame.draw.rect(superficie, self.DORADO if self.enfoque else self.BORDE, caja, 2, border_radius=5)
-        self.texto(self.entrada or "_", (84, 534), "mono", superficie=superficie)
-        boton = pygame.Rect(280, 525, 245, 45)
+        self.texto(self.entrada or "Abc123!", (84, 524), "mono", (170, 157, 164) if not self.entrada else self.TEXTO, superficie=superficie)
+        boton = pygame.Rect(490, 515, 285, 45)
         pygame.draw.rect(superficie, self.ROJO, boton, border_radius=5)
-        self.texto("ABRIR COFRE  [ENTER]", (302, 538), "pequena", (255, 235, 210), superficie)
+        self.texto("PROBAR CONTRASEÑA [ENTER]", (508, 528), "pequena", (255, 235, 210), superficie)
         mensaje_color = self.ROJO if self.error else self.TEXTO
-        self.texto(self.error or self.mensaje, (70, 593), "pequena", mensaje_color, superficie)
-        self.texto("[ESC] salir   [R] reiniciar", (800, 625), "pequena", (170, 157, 164), superficie)
+        self.texto(self.error or self.mensaje, (70, 580), "pequena", mensaje_color, superficie)
+        self.texto("Reglas: 8+ caracteres · mayúscula · minúscula · número · símbolo · sin repetidos", (70, 605), "pequena", (190, 180, 172), superficie)
+        self.texto("Más calidad = mejor cofre y más puntos. Tres fallos seguidos = cárcel.", (70, 628), "pequena", (190, 180, 172), superficie)
+        self.texto("[ESC] salir   [R] reiniciar", (820, 648), "pequena", (170, 157, 164), superficie)
 
     def _dibujar_evento(self, superficie):
         if not self.animacion or time.time() > self.animacion_hasta: return
@@ -156,19 +165,22 @@ class VistaPygame:
                     elif evento.key == pygame.K_RETURN and not self.juego.juego_terminado: self._jugar_ronda()
                     elif self.enfoque:
                         if evento.key == pygame.K_BACKSPACE: self.entrada = self.entrada[:-1]
-                        elif evento.unicode.isdigit() and len(self.entrada) < 3: self.entrada += evento.unicode
+                        elif evento.unicode.isprintable() and len(self.entrada) < 32: self.entrada += evento.unicode
                 elif evento.type == pygame.MOUSEBUTTONDOWN:
-                    self.enfoque = pygame.Rect(70, 525, 190, 45).collidepoint(evento.pos)
-                    if pygame.Rect(280, 525, 245, 45).collidepoint(evento.pos) and not self.juego.juego_terminado: self._jugar_ronda()
+                    self.enfoque = pygame.Rect(70, 515, 390, 45).collidepoint(evento.pos)
+                    if pygame.Rect(490, 515, 285, 45).collidepoint(evento.pos) and not self.juego.juego_terminado: self._jugar_ronda()
             superficie = pygame.Surface((self.ANCHO, self.ALTO))
             if self.juego.juego_terminado: self._dibujar_game_over(superficie)
             else:
-                self._dibujar_fondo(superficie); self._dibujar_hud(superficie); self._dibujar_cofres(superficie); self._dibujar_panel_control(superficie); self._dibujar_evento(superficie)
+                self._dibujar_fondo(superficie); self._dibujar_hud(superficie); self._dibujar_mision(superficie); self._dibujar_cofres(superficie); self._dibujar_panel_control(superficie); self._dibujar_evento(superficie)
             self.pantalla.blit(superficie, (0, 0)); pygame.display.flip(); self.reloj.tick(self.FPS)
         pygame.quit()
 
     def _jugar_ronda(self):
-        resultado = self.juego.jugar_ronda(self.entrada)
+        if not self.entrada:
+            self.error = "Escribe una contraseña antes de probarla."
+            return
+        resultado = self.juego.jugar_ronda(None, self.entrada)
         self.resultado = resultado; self.error = resultado.mensaje_error
         self.mensaje = resultado.mensaje_pantalla or "La ronda terminó."
         self.estados = ["closed"] * len(self.cofres)
@@ -178,3 +190,5 @@ class VistaPygame:
         self.animacion_hasta = time.time() + (2.0 if self.animacion else 0)
         self.sacudida = 8 if self.animacion == "screamer_abelardo" else 0
         self._sonar(resultado.evento_especial if resultado.evento_especial != "ninguno" else resultado.tipo_cofre)
+        if resultado.exito:
+            self.entrada = ""
