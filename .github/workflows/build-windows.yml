@@ -6,6 +6,7 @@ on:
     branches: [main]
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -35,6 +36,15 @@ jobs:
           --hidden-import=pygame
           ejecutar_juego.py
 
+      - name: Subir ejecutable sin firmar para SignPath
+        id: upload-unsigned
+        uses: actions/upload-artifact@v7
+        with:
+          name: CazadorDeContrasenas-unsigned-for-signing
+          path: dist/CazadorDeContrasenas.exe
+          archive: false
+          retention-days: 7
+
       - name: Empaquetar entrega
         shell: pwsh
         run: Compress-Archive -Path dist/CazadorDeContrasenas.exe -DestinationPath CazadorDeContrasenas-Windows.zip
@@ -46,4 +56,41 @@ jobs:
           path: |
             dist/CazadorDeContrasenas.exe
             CazadorDeContrasenas-Windows.zip
+          retention-days: 90
+
+    outputs:
+      unsigned-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+
+  sign-windows:
+    name: Firmar ejecutable con SignPath
+    needs: build-windows
+    if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+    runs-on: windows-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Solicitar firma a SignPath
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ needs.build-windows.outputs.unsigned-artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+          skip-decompress: true
+
+      - name: Empaquetar ejecutable firmado
+        shell: pwsh
+        run: Compress-Archive -Path signed/CazadorDeContrasenas.exe -DestinationPath CazadorDeContrasenas-Windows-firmado.zip
+
+      - name: Publicar ejecutable firmado como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: CazadorDeContrasenas-Windows-firmado
+          path: |
+            signed/CazadorDeContrasenas.exe
+            CazadorDeContrasenas-Windows-firmado.zip
           retention-days: 90
