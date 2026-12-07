@@ -40,6 +40,8 @@ Los recursos se guardan en `assets/sprites/`, `assets/scenes/` y `assets/audio/`
 
 ![Interfaz principal](captura_interfaz.png)
 
+Al abrir el juego aparece una ventana de bienvenida con el objetivo, las reglas, las recompensas y las penalizaciones. Pulsa `Enter`, `Espacio` o haz clic para cerrarla y comenzar la partida.
+
 ### 3.1 Encabezado y estado
 
 En la parte superior se muestra el título, el número de ronda, los puntos acumulados y la barra de vida. La vida es controlada exclusivamente por `JuegoCazador`.
@@ -130,7 +132,8 @@ También se muestra el puntaje final. Pulsa `R` para llamar a `reiniciar_estado(
 - `cazador/views/vista_pygame.py`: toda la interfaz, renderizado, animaciones, audio e interacción.
 - `cazador/controllers/juego_cazador.py`: controlador MVC existente; entrega `ResultadoRonda` y `obtener_estado()`.
 - `cazador/models/`: reglas de cazador, cofres y contraseñas.
-- `assets/sprites/`: estados de cofres.
+- `assets/generated/chests/`: fuente canónica de los estados visuales de los cofres.
+- `assets/sprites/`: recursos antiguos de compatibilidad; la interfaz no los carga.
 - `assets/scenes/`: mazmorra, escenas especiales y derrota.
 - `assets/audio/`: efectos `.wav` locales.
 - `tools/generar_assets.py`: generador reproducible de los recursos pixel art y sonido.

@@ -45,11 +45,14 @@ class VistaPygame:
         self.animacion_hasta = 0
         self.animacion = ""
         self.sacudida = 0
+        self.mostrar_ayuda = True
         self._crear_cofres()
 
     def _cargar_assets(self):
         scenes = self.raiz / "assets" / "scenes"
-        sprites = self.raiz / "assets" / "sprites"
+        # Fuente única de verdad: evita mezclar sprites antiguos de assets/sprites
+        # con variantes nuevas que puedan existir en otras carpetas.
+        sprites = self.raiz / "assets" / "generated" / "chests"
         audio = self.raiz / "assets" / "audio"
         for name in ("mazmorra", "game_over", "abelardo_screamer", "abelardo_arresto", "abelardo_bomba"):
             path = scenes / f"{name}.png"
@@ -142,6 +145,33 @@ class VistaPygame:
         self.texto(frase, (38, 238), "subtitulo", self.DORADO, panel)
         superficie.blit(panel, (315 + random.randint(-self.sacudida, self.sacudida), 185 + random.randint(-self.sacudida, self.sacudida)))
 
+    def _dibujar_ayuda(self, superficie):
+        """Explica el objetivo antes de permitir la primera acción."""
+        capa = pygame.Surface((self.ANCHO, self.ALTO), pygame.SRCALPHA)
+        capa.fill((4, 3, 9, 205))
+        superficie.blit(capa, (0, 0))
+        panel = pygame.Rect(155, 72, 790, 555)
+        pygame.draw.rect(superficie, self.PANEL, panel, border_radius=12)
+        pygame.draw.rect(superficie, self.DORADO, panel, 3, border_radius=12)
+        self.texto("CÓMO JUGAR", (420, 98), "titulo", self.DORADO, superficie)
+        self.texto("OBJETIVO", (205, 158), "subtitulo", self.DORADO, superficie)
+        self.texto("Escribe contraseñas seguras para superar misiones", (205, 190), "normal", superficie=superficie)
+        self.texto("y conseguir cofres con más puntos.", (205, 216), "normal", superficie=superficie)
+        self.texto("REGLAS DE LA CONTRASEÑA", (205, 265), "subtitulo", self.DORADO, superficie)
+        reglas = (
+            "• Mínimo 8 caracteres",
+            "• Una mayúscula, una minúscula, un número y un símbolo",
+            "• No se permiten caracteres repetidos",
+        )
+        for i, regla in enumerate(reglas):
+            self.texto(regla, (225, 298 + i * 25), "normal", superficie=superficie)
+        self.texto("COFRES Y RIESGO", (205, 390), "subtitulo", self.DORADO, superficie)
+        self.texto("Común +10   ·   Raro +25   ·   Legendario +50", (225, 423), "normal", superficie=superficie)
+        self.texto("Fallar: Cofre Maldito, -20 puntos y -15 de vida.", (225, 450), "normal", self.ROJO, superficie)
+        self.texto("Tres fallos seguidos pueden enviarte a la cárcel.", (225, 477), "normal", self.ROJO, superficie)
+        self.texto("Lee la misión de arriba, escribe tu clave y pulsa ENTER.", (225, 525), "normal", self.TEXTO, superficie)
+        self.texto("Pulsa ENTER, ESPACIO o haz clic para comenzar", (330, 578), "subtitulo", self.DORADO, superficie)
+
     def _dibujar_game_over(self, superficie):
         img = self.assets.get("game_over")
         if img: superficie.blit(pygame.transform.scale(img, (self.ANCHO, self.ALTO)), (0, 0))
@@ -158,6 +188,12 @@ class VistaPygame:
         while corriendo:
             for evento in pygame.event.get():
                 if evento.type == pygame.QUIT: corriendo = False
+                elif self.mostrar_ayuda:
+                    if evento.type == pygame.KEYDOWN and evento.key in (pygame.K_RETURN, pygame.K_SPACE):
+                        self.mostrar_ayuda = False
+                    elif evento.type == pygame.MOUSEBUTTONDOWN:
+                        self.mostrar_ayuda = False
+                    continue
                 elif evento.type == pygame.KEYDOWN:
                     if evento.key == pygame.K_ESCAPE: corriendo = False
                     elif evento.key == pygame.K_r:
@@ -173,6 +209,7 @@ class VistaPygame:
             if self.juego.juego_terminado: self._dibujar_game_over(superficie)
             else:
                 self._dibujar_fondo(superficie); self._dibujar_hud(superficie); self._dibujar_mision(superficie); self._dibujar_cofres(superficie); self._dibujar_panel_control(superficie); self._dibujar_evento(superficie)
+            if self.mostrar_ayuda: self._dibujar_ayuda(superficie)
             self.pantalla.blit(superficie, (0, 0)); pygame.display.flip(); self.reloj.tick(self.FPS)
         pygame.quit()
 
