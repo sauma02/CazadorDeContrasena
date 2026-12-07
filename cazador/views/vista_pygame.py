@@ -37,6 +37,7 @@ class VistaPygame:
         self.assets = {}
         self.sonidos = {}
         self._cargar_assets()
+        self._iniciar_musica()
         self.entrada = ""
         self.enfoque = False
         self.mensaje = "Escribe una contraseña que cumpla la misión para abrir un cofre."
@@ -68,6 +69,14 @@ class VistaPygame:
                 if path.exists():
                     self.sonidos[name] = pygame.mixer.Sound(path.as_posix())
                     break
+
+    def _iniciar_musica(self):
+        """Reproduce el soundtrack ambiental en bucle y a volumen discreto."""
+        path = self.raiz / "assets" / "audio" / "tema_fondo.mp3"
+        if path.exists():
+            pygame.mixer.music.load(path.as_posix())
+            pygame.mixer.music.set_volume(0.18)
+            pygame.mixer.music.play(-1)
 
     def _crear_cofres(self):
         self.cofres = ["Común", "Raro", "Legendario", "Maldito", "Raro"]
@@ -215,6 +224,7 @@ class VistaPygame:
                 self._dibujar_fondo(superficie); self._dibujar_hud(superficie); self._dibujar_mision(superficie); self._dibujar_cofres(superficie); self._dibujar_panel_control(superficie); self._dibujar_evento(superficie)
             if self.mostrar_ayuda: self._dibujar_ayuda(superficie)
             self.pantalla.blit(superficie, (0, 0)); pygame.display.flip(); self.reloj.tick(self.FPS)
+        pygame.mixer.music.stop()
         pygame.quit()
 
     def _jugar_ronda(self):

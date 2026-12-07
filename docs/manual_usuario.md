@@ -46,6 +46,8 @@ Al abrir el juego aparece una ventana de bienvenida con el objetivo, las reglas,
 
 En la parte superior se muestra el título, el número de ronda, los puntos acumulados y la barra de vida. La vida es controlada exclusivamente por `JuegoCazador`.
 
+La partida reproduce `tema_fondo.mp3` en bucle como soundtrack ambiental a volumen reducido. Los efectos de cofres y eventos especiales se mantienen separados para que puedan escucharse sobre la música.
+
 ### 3.2 Fila de cofres
 
 La fila central muestra cinco cofres decorativos que representan los estados visuales disponibles. El controlador determina cuál se abre:
