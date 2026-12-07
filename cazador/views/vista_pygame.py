@@ -58,7 +58,7 @@ class VistaPygame:
         # con variantes nuevas que puedan existir en otras carpetas.
         sprites = self.raiz / "assets" / "generated" / "chests"
         audio = self.raiz / "assets" / "audio"
-        for name in ("mazmorra", "game_over", "abelardo_screamer", "abelardo_arresto", "abelardo_bomba"):
+        for name in ("mazmorra", "abelardo_screamer", "abelardo_arresto", "abelardo_bomba"):
             path = scenes / f"{name}.png"
             if path.exists(): self.assets[name] = pygame.image.load(path).convert_alpha()
         for kind in ("común", "raro", "legendario", "maldito"):
@@ -193,7 +193,7 @@ class VistaPygame:
         self.texto("Pulsa ENTER, ESPACIO o haz clic para comenzar", (330, 578), "subtitulo", self.DORADO, superficie)
 
     def _dibujar_game_over(self, superficie):
-        img = self.assets.get("abelardo_arresto") or self.assets.get("game_over")
+        img = self.assets.get("abelardo_arresto")
         if img: superficie.blit(pygame.transform.scale(img, (self.ANCHO, self.ALTO)), (0, 0))
         else: superficie.fill(self.BG)
         capa = pygame.Surface((self.ANCHO, self.ALTO), pygame.SRCALPHA); capa.fill((5, 3, 9, 170)); superficie.blit(capa, (0, 0))

@@ -134,8 +134,8 @@ También se muestra el puntaje final. Pulsa `R` para llamar a `reiniciar_estado(
 - `cazador/views/vista_pygame.py`: toda la interfaz, renderizado, animaciones, audio e interacción.
 - `cazador/controllers/juego_cazador.py`: controlador MVC existente; entrega `ResultadoRonda` y `obtener_estado()`.
 - `cazador/models/`: reglas de cazador, cofres y contraseñas.
-- `assets/generated/chests/`: fuente canónica de los estados visuales de los cofres.
-- `assets/sprites/`: recursos antiguos de compatibilidad; la interfaz no los carga.
+- `assets/generated/chests/`: única fuente de los estados visuales de los cofres.
+- `assets/scenes/abelardo_arresto.png`: escena usada también como fondo de game over.
 - `assets/scenes/`: mazmorra, escenas especiales y derrota.
 - `assets/audio/`: efectos `.wav` locales.
 - `tools/generar_assets.py`: generador reproducible de los recursos pixel art y sonido.

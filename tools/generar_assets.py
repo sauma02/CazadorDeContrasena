@@ -7,10 +7,9 @@ import wave
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-SPRITES = ROOT / "assets" / "sprites"
 SCENES = ROOT / "assets" / "scenes"
 AUDIO = ROOT / "assets" / "audio"
-for folder in (SPRITES, SCENES, AUDIO):
+for folder in (SCENES, AUDIO):
     folder.mkdir(parents=True, exist_ok=True)
 
 PALETTE = {
@@ -98,12 +97,8 @@ def tone(path, freqs, duration=0.22, volume=0.24):
             frames += struct.pack("<h", int(32767 * volume * env * val))
         out.writeframes(frames)
 
-for kind in ("Común", "Raro", "Legendario", "Maldito"):
-    for state in ("closed", "attack", "open"):
-        save(chest(kind, state), SPRITES / f"cofre_{kind.lower()}_{state}.png")
 for name, im in (("abelardo_screamer", abelardo("screamer")), ("abelardo_arresto", abelardo("arresto")), ("abelardo_bomba", abelardo("bomba"))): save(im, SCENES / f"{name}.png", 4)
 save(dungeon(), SCENES / "mazmorra.png", 4)
-save(game_over(), SCENES / "game_over.png", 4)
 for name, freqs, dur in (("cofre_comun", [330, 440], .22), ("cofre_raro", [440, 660], .28), ("cofre_legendario", [523, 784, 1046], .42), ("cofre_maldito", [90, 130], .35), ("screamer", [110, 880], .55), ("arresto", [180, 240], .5), ("bomba", [70, 420], .7), ("game_over", [220, 110], .8)):
     tone(AUDIO / f"{name}.wav", freqs, dur)
 print(f"Assets generados en {ROOT / 'assets'}")
