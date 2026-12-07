@@ -15,6 +15,8 @@ La versión anterior pedía únicamente una longitud. El programa generaba la co
 
 La partida ahora tiene un objetivo visible y progresivo: el jugador debe escribir sus propias contraseñas y superar misiones de seguridad. La calidad de la contraseña determina el cofre y la recompensa.
 
+Para conservar el principio de aleatoriedad del proyecto, la interfaz también ofrece un modo aleatorio. Con `G` o el botón correspondiente, el controlador genera una contraseña mediante `SystemRandom`, usando la longitud mínima de la misión actual. La clave se muestra antes de jugar la ronda, de modo que el jugador puede observar el resultado aleatorio, modificarlo si quiere y luego probarlo.
+
 El flujo actual es:
 
 1. La interfaz muestra la misión activa.
@@ -64,6 +66,8 @@ Se añadió el objeto inmutable `Mision`, junto con tres misiones progresivas y 
 
 La entrada automática anterior se conserva para compatibilidad con el modo consola y pruebas internas, pero la interfaz Pygame utiliza la contraseña introducida por el jugador.
 
+El nuevo método `generar_contrasena_aleatoria()` pertenece al controlador. La vista no implementa el algoritmo de aleatoriedad: solo solicita la clave y la coloca en el campo de entrada. `Contraseña.generar()` usa `random.SystemRandom`, selecciona las categorías obligatorias y completa el resto mediante muestreo sin repetición.
+
 ### Interfaz Pygame
 
 La pantalla ahora muestra:
@@ -74,6 +78,7 @@ La pantalla ahora muestra:
 - Las reglas generales de seguridad.
 - La relación entre calidad, cofres y puntos.
 - La consecuencia de acumular tres fallos.
+- El botón `GENERAR ALEATORIA [G]` y la confirmación de que la clave fue generada con aleatoriedad segura.
 
 El campo acepta letras, números y símbolos, con un máximo de 32 caracteres. Al completar una misión, el campo se limpia para preparar la siguiente ronda.
 
@@ -87,4 +92,4 @@ Se ejecutaron las pruebas automáticas existentes del controlador, la compilaci�
 
 ## 7. Resultado esperado para el jugador
 
-La gracia del juego ahora es construir una contraseña cada vez más fuerte bajo presión. El jugador debe leer la misión, decidir qué caracteres usar, equilibrar longitud y variedad, y aceptar el riesgo de recibir un cofre maldito si escribe una clave incompleta. La longitud deja de ser el único dato de entrada y se convierte en una parte de una estrategia de seguridad.
+La gracia del juego es elegir entre construir una contraseña bajo presión o dejar que el generador seguro produzca una clave impredecible. El jugador debe leer la misión, decidir si acepta o modifica la clave aleatoria, equilibrar longitud y variedad, y aceptar el riesgo de recibir un cofre maldito si escribe una clave incompleta. Así la longitud vuelve a tener dos funciones: fija el tamaño de una clave generada al azar y establece una exigencia de seguridad para el modo manual.

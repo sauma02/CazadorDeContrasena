@@ -105,6 +105,13 @@ class JuegoCazador:
         """Devuelve la misión actual para que la vista la muestre sin duplicar reglas."""
         return self.MISIONES[self._indice_mision].a_diccionario()
 
+    def generar_contrasena_aleatoria(self, longitud=None):
+        """Genera una clave impredecible con SystemRandom para el modo aleatorio."""
+        if longitud is None:
+            longitud = self.MISIONES[self._indice_mision].longitud_minima
+        clave = Contraseña(longitud)
+        return clave.generar()
+
     def reiniciar_juego(self):
         self._cazador.reiniciar_estado()
         self._indice_mision = 0

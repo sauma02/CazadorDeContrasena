@@ -148,6 +148,9 @@ class VistaPygame:
         boton = pygame.Rect(490, 515, 285, 45)
         pygame.draw.rect(superficie, self.ROJO, boton, border_radius=5)
         self.texto("PROBAR CONTRASEÑA [ENTER]", (508, 528), "pequena", (255, 235, 210), superficie)
+        boton_azar = pygame.Rect(795, 515, 240, 45)
+        pygame.draw.rect(superficie, (77, 50, 91), boton_azar, border_radius=5)
+        self.texto("GENERAR ALEATORIA [G]", (808, 528), "pequena", (238, 225, 255), superficie)
         mensaje_color = self.ROJO if self.error else self.TEXTO
         self.texto(self.error or self.mensaje, (70, 580), "pequena", mensaje_color, superficie)
         self.texto("Reglas: 8+ caracteres · mayúscula · minúscula · número · símbolo · sin repetidos", (70, 605), "pequena", (190, 180, 172), superficie)
@@ -190,7 +193,8 @@ class VistaPygame:
         self.texto("Fallar: Cofre Maldito, -20 puntos y -15 de vida.", (225, 450), "normal", self.ROJO, superficie)
         self.texto("Tres fallos seguidos pueden enviarte a la cárcel.", (225, 477), "normal", self.ROJO, superficie)
         self.texto("Lee la misión de arriba, escribe tu clave y pulsa ENTER.", (225, 525), "normal", self.TEXTO, superficie)
-        self.texto("Pulsa ENTER, ESPACIO o haz clic para comenzar", (330, 578), "subtitulo", self.DORADO, superficie)
+        self.texto("También puedes pulsar G para generar una clave segura al azar.", (225, 552), "normal", self.TEXTO, superficie)
+        self.texto("Pulsa ENTER, ESPACIO o haz clic para comenzar", (330, 590), "subtitulo", self.DORADO, superficie)
 
     def _dibujar_game_over(self, superficie):
         img = self.assets.get("abelardo_arresto")
@@ -218,6 +222,8 @@ class VistaPygame:
                     if evento.key == pygame.K_ESCAPE: corriendo = False
                     elif evento.key == pygame.K_r:
                         self.juego.reiniciar_juego(); self.resultado = None; self.error = ""; self.mensaje = "Partida reiniciada."; self._crear_cofres()
+                    elif evento.key == pygame.K_g:
+                        self._generar_aleatoria()
                     elif evento.key == pygame.K_RETURN and not self.juego.juego_terminado: self._jugar_ronda()
                     elif self.enfoque:
                         if evento.key == pygame.K_BACKSPACE: self.entrada = self.entrada[:-1]
@@ -225,6 +231,7 @@ class VistaPygame:
                 elif evento.type == pygame.MOUSEBUTTONDOWN:
                     self.enfoque = pygame.Rect(70, 515, 390, 45).collidepoint(evento.pos)
                     if pygame.Rect(490, 515, 285, 45).collidepoint(evento.pos) and not self.juego.juego_terminado: self._jugar_ronda()
+                    elif pygame.Rect(795, 515, 240, 45).collidepoint(evento.pos) and not self.juego.juego_terminado: self._generar_aleatoria()
             superficie = pygame.Surface((self.ANCHO, self.ALTO))
             if self.juego.juego_terminado: self._dibujar_game_over(superficie)
             else:
@@ -251,3 +258,10 @@ class VistaPygame:
         self._sonar(resultado.evento_especial if resultado.evento_especial != "ninguno" else resultado.tipo_cofre)
         if resultado.exito:
             self.entrada = ""
+
+    def _generar_aleatoria(self):
+        """Rellena el campo con una clave impredecible sin jugar la ronda todavía."""
+        self.entrada = self.juego.generar_contrasena_aleatoria()
+        self.enfoque = False
+        self.error = ""
+        self.mensaje = "Clave generada con aleatoriedad segura. Pulsa ENTER para probarla."

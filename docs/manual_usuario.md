@@ -65,6 +65,13 @@ Cuando se juega una ronda, el cofre correspondiente cambia a estado `open` o `at
 
 La franja de misión explica el objetivo de la ronda. El campo de entrada permite escribir la contraseña completa; la vista la envía directamente a `jugar_ronda(password_usuario=...)` y el controlador realiza toda la validación.
 
+El juego tiene dos formas de crear la clave:
+
+- **Modo manual:** escribe tu propia contraseña y decide qué caracteres usar.
+- **Modo aleatorio:** pulsa el botón **GENERAR ALEATORIA [G]** o la tecla `G`. El controlador usa `SystemRandom` para escoger una contraseña impredecible con la longitud mínima de la misión actual. La clave aparece en el campo y debes pulsar `Enter` para probarla.
+
+La aleatoriedad está en la selección de cada carácter del modo aleatorio. La contraseña no se repite de forma predecible y siempre incluye las categorías de seguridad necesarias; después se evalúa contra la misión y la calidad decide el cofre.
+
 Las misiones progresivas son:
 
 1. **Ritual de entrada:** mínimo 8 caracteres, 1 número y 1 símbolo.
@@ -85,6 +92,8 @@ El panel inferior muestra el mensaje devuelto por el backend: recompensa, daño,
 4. Pulsa `Enter` o el botón **PROBAR CONTRASEÑA**.
 5. Lee el resultado, el tipo de cofre, los puntos y la vida en el HUD.
 6. Continúa con misiones más difíciles hasta conseguir una recompensa alta o perder toda la vida.
+
+Para usar el modo aleatorio, pulsa `G`, observa la contraseña generada y luego pulsa `Enter`. También puedes modificarla manualmente antes de probarla.
 
 Toda contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número, un símbolo especial y ningún carácter repetido. La misión puede exigir una longitud o cantidad de símbolos/números mayor.
 
