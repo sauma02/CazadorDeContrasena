@@ -116,7 +116,7 @@ Cuando la vida llega a cero, el juego muestra a Abelardo tras las rejas y la pan
 
 También se muestra el puntaje final. Pulsa `R` para llamar a `reiniciar_estado()` mediante el controlador y comenzar una nueva partida.
 
-![Pantalla de derrota](../assets/scenes/game_over.png)
+![Pantalla de derrota con Abelardo tras las rejas](../assets/scenes/abelardo_arresto.png)
 
 ## 7. Controles
 
