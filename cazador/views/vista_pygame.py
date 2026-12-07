@@ -22,6 +22,7 @@ class VistaPygame:
     def __init__(self, juego, raiz=None):
         pygame.init()
         pygame.mixer.init()
+        pygame.mixer.set_num_channels(16)
         self.juego = juego
         self.raiz = Path(raiz or Path(__file__).resolve().parents[2])
         self.pantalla = pygame.display.set_mode((self.ANCHO, self.ALTO))
@@ -36,6 +37,8 @@ class VistaPygame:
         }
         self.assets = {}
         self.sonidos = {}
+        self.canal_musica = None
+        self.musica_fondo = None
         self._cargar_assets()
         self._iniciar_musica()
         self.entrada = ""
@@ -71,12 +74,16 @@ class VistaPygame:
                     break
 
     def _iniciar_musica(self):
-        """Reproduce el soundtrack ambiental en bucle y a volumen discreto."""
+        """Reproduce el soundtrack en un canal dedicado para que funcione en el EXE."""
         path = self.raiz / "assets" / "audio" / "tema_fondo.mp3"
         if path.exists():
-            pygame.mixer.music.load(path.as_posix())
-            pygame.mixer.music.set_volume(0.18)
-            pygame.mixer.music.play(-1)
+            try:
+                self.musica_fondo = pygame.mixer.Sound(path.as_posix())
+                self.musica_fondo.set_volume(0.30)
+                self.canal_musica = self.musica_fondo.play(loops=-1)
+            except pygame.error:
+                self.musica_fondo = None
+                self.canal_musica = None
 
     def _crear_cofres(self):
         self.cofres = ["Común", "Raro", "Legendario", "Maldito", "Raro"]
@@ -186,7 +193,7 @@ class VistaPygame:
         self.texto("Pulsa ENTER, ESPACIO o haz clic para comenzar", (330, 578), "subtitulo", self.DORADO, superficie)
 
     def _dibujar_game_over(self, superficie):
-        img = self.assets.get("game_over")
+        img = self.assets.get("abelardo_arresto") or self.assets.get("game_over")
         if img: superficie.blit(pygame.transform.scale(img, (self.ANCHO, self.ALTO)), (0, 0))
         else: superficie.fill(self.BG)
         capa = pygame.Surface((self.ANCHO, self.ALTO), pygame.SRCALPHA); capa.fill((5, 3, 9, 170)); superficie.blit(capa, (0, 0))
@@ -224,7 +231,8 @@ class VistaPygame:
                 self._dibujar_fondo(superficie); self._dibujar_hud(superficie); self._dibujar_mision(superficie); self._dibujar_cofres(superficie); self._dibujar_panel_control(superficie); self._dibujar_evento(superficie)
             if self.mostrar_ayuda: self._dibujar_ayuda(superficie)
             self.pantalla.blit(superficie, (0, 0)); pygame.display.flip(); self.reloj.tick(self.FPS)
-        pygame.mixer.music.stop()
+        if self.canal_musica:
+            self.canal_musica.stop()
         pygame.quit()
 
     def _jugar_ronda(self):

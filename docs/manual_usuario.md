@@ -46,7 +46,7 @@ Al abrir el juego aparece una ventana de bienvenida con el objetivo, las reglas,
 
 En la parte superior se muestra el título, el número de ronda, los puntos acumulados y la barra de vida. La vida es controlada exclusivamente por `JuegoCazador`.
 
-La partida reproduce `tema_fondo.mp3` en bucle como soundtrack ambiental a volumen reducido. Los efectos de cofres y eventos especiales se mantienen separados para que puedan escucharse sobre la música.
+La partida reproduce `tema_fondo.mp3` en bucle mediante un canal de audio dedicado, a volumen reducido. Los efectos de cofres y eventos especiales se mantienen separados para que puedan escucharse sobre la música incluso en el ejecutable de Windows.
 
 ### 3.2 Fila de cofres
 
@@ -104,13 +104,13 @@ Después de tres cofres malditos seguidos, o por una captura aleatoria, el cazad
 
 ### Bomba de la patria
 
-En ciertas rondas puede ocurrir `bomba_patria`. Se muestra la escena correspondiente, el texto **“FIRMES POR LA PATRIA”**, sonido de mecha/explosión y reducción de vida.
+En ciertas rondas puede ocurrir `bomba_patria`. Se muestra la escena correspondiente, el texto **“FIRMES POR LA PATRIA”**, el audio `screamer.mp3` y reducción de vida.
 
 ![Escena de bomba](../assets/scenes/abelardo_bomba.png)
 
 ## 6. Derrota y reinicio
 
-Cuando la vida llega a cero, el juego muestra la pantalla de derrota con el texto exacto:
+Cuando la vida llega a cero, el juego muestra a Abelardo tras las rejas y la pantalla de derrota con el texto exacto:
 
 > CREISTE QUE TE IBAS A SALIR CON LA TUYA, BIENVENIDO A LA PATRIA MILAGRO
 
