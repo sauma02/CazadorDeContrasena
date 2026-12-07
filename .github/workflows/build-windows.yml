@@ -1,0 +1,49 @@
+name: Construir ejecutable Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        shell: bash
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt pyinstaller
+
+      - name: Construir ejecutable único
+        shell: bash
+        run: >-
+          pyinstaller --noconfirm --clean --onefile --windowed
+          --name CazadorDeContrasenas
+          --add-data "assets;assets"
+          --add-data "cazador;cazador"
+          --add-data "tools;tools"
+          --hidden-import=pygame
+          ejecutar_juego.py
+
+      - name: Empaquetar entrega
+        shell: pwsh
+        run: Compress-Archive -Path dist/CazadorDeContrasenas.exe -DestinationPath CazadorDeContrasenas-Windows.zip
+
+      - name: Publicar ejecutable como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: CazadorDeContrasenas-Windows
+          path: |
+            dist/CazadorDeContrasenas.exe
+            CazadorDeContrasenas-Windows.zip
+          retention-days: 90
